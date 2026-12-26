@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';"
+  />
+  <title>PokoFocus</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="overlay-root">
+    <!-- Menú retro estilo Tamagotchi (aparece al hacer clic en la mascota) -->
+    <section id="menu-panel" class="interactive hidden" aria-label="Menú de PokoFocus">
+      <header class="panel-header">
+        <div class="brand">
+          <span class="pixel-dot" id="header-status-dot"></span>
+          <span id="header-pet-name">MOCHI</span>
+          <span class="badge-mini" id="header-mood-tag">LISTO</span>
+        </div>
+        <div class="header-actions">
+          <button id="btn-sound" class="icon-btn" title="Sonido 8-bit">🔊</button>
+          <button id="btn-hide" class="icon-btn" title="Ocultar en bandeja">_</button>
+          <button id="btn-close-panel" class="icon-btn" title="Cerrar menú">✕</button>
+        </div>
+      </header>
+
+      <!-- Pestañas -->
+      <nav class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="goals" role="tab">OBJETIVOS</button>
+        <button class="tab-btn" data-tab="pomodoro" role="tab">POMODORO</button>
+        <button class="tab-btn" data-tab="radar" role="tab">DISTRACC.</button>
+        <button class="tab-btn" data-tab="settings" role="tab">AJUSTES</button>
+      </nav>
+
+      <!-- TAB 1: OBJETIVOS -->
+      <div class="tab-pane active" id="tab-goals">
+        <div class="active-goal-card">
+          <div class="card-label">OBJETIVO ACTUAL</div>
+          <div id="active-goal-display" class="active-goal-text">Sin objetivo seleccionado</div>
+        </div>
+
+        <form id="goal-form" class="inline-form">
+          <input
+            id="goal-input"
+            type="text"
+            maxlength="90"
+            placeholder="Añadir objetivo (ej. Terminar informe)..."
+            autocomplete="off"
+          />
+          <button type="submit" class="pixel-btn primary">+</button>
+        </form>
+
+        <ul id="goals-list" class="pixel-list"></ul>
+
+        <div class="pane-footer">
+          <span id="goals-summary" class="muted-text">0/0 hoy</span>
+          <button id="btn-clear-done" class="text-btn">Limpiar completados</button>
+        </div>
+      </div>
+
+      <!-- TAB 2: POMODORO -->
+      <div class="tab-pane" id="tab-pomodoro">
+        <div class="lcd-screen">
+          <div class="lcd-phase" id="pomo-phase-label">BLOQUE DE ENFOQUE</div>
+          <div class="lcd-clock" id="pomo-clock">25:00</div>
+          <div class="lcd-dots" id="pomo-cycle-dots">○ ○ ○ ○</div>
+        </div>
+
+        <div class="pomo-controls">
+          <button id="btn-pomo-toggle" class="pixel-btn primary wide">▶ INICIAR</button>
+          <button id="btn-pomo-reset" class="pixel-btn" title="Reiniciar bloque">↺</button>
+          <button id="btn-pomo-skip" class="pixel-btn" title="Saltar fase">⏭</button>
+        </div>
+
+        <div class="preset-row">
+          <span class="mini-label">Rápido:</span>
+          <button class="chip-btn" data-preset="15,3,10">15/3</button>
+          <button class="chip-btn" data-preset="25,5,15">25/5</button>
+          <button class="chip-btn" data-preset="50,10,20">50/10</button>
+        </div>
+
+        <div class="pomo-config-grid">
+          <label>
+            <span>Enfoque (min)</span>
+            <input id="cfg-focus-min" type="number" min="1" max="120" value="25" />
+          </label>
+          <label>
+            <span>Descanso (min)</span>
+            <input id="cfg-short-min" type="number" min="1" max="60" value="5" />
+          </label>
+          <label>
+            <span>Desc. largo</span>
+            <input id="cfg-long-min" type="number" min="1" max="60" value="15" />
+          </label>
+        </div>
+
+        <div class="stats-strip">
+          <div class="stat-box">
+            <strong id="stat-pomos">0</strong>
+            <span>Pomodoros</span>
+          </div>
+          <div class="stat-box">
+            <strong id="stat-minutes">0m</strong>
+            <span>Enfoque hoy</span>
+          </div>
+          <div class="stat-box">
+            <strong id="stat-resisted">0</strong>
+            <span>Vueltas foco</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: DETECTOR DE DISTRACCIONES -->
+      <div class="tab-pane" id="tab-radar">
+        <div id="radar-status-banner" class="radar-banner ok">
+          <span id="radar-status-text">🟢 VIGILANDO — ENFOCADO</span>
+          <button id="btn-unsnooze" class="mini-inline-btn hidden">Reactivar</button>
+        </div>
+
+        <div class="mode-selector">
+          <span class="mini-label">Cuándo vigilar:</span>
+          <div class="segmented" id="monitor-mode-group">
+            <button class="seg-btn" data-mode="always">Siempre</button>
+            <button class="seg-btn" data-mode="pomodoro">Solo Pomo</button>
+            <button class="seg-btn" data-mode="off">Pausado</button>
+          </div>
+        </div>
+
+        <div class="mode-selector">
+          <span class="mini-label">Nivel de rigor:</span>
+          <div class="segmented" id="strictness-group">
+            <button class="seg-btn" data-strictness="soft">Suave</button>
+            <button class="seg-btn" data-strictness="firm">Firme</button>
+            <button class="seg-btn" data-strictness="strict">Estricto 🔒</button>
+          </div>
+        </div>
+        <div id="strictness-hint" class="strict-hint">
+          Estricto: cuenta atrás y minimiza automáticamente la ventana distractora.
+        </div>
+
+        <div class="live-window-box">
+          <div class="live-row">
+            <span class="card-label">VENTANA ACTIVA (EN VIVO)</span>
+            <button id="btn-block-current" class="text-btn accent" title="Añadir web o app actual a distracciones">+ Bloquear</button>
+          </div>
+          <div id="live-window-text" class="live-title">Observando tu escritorio...</div>
+          <div id="live-url-text" class="live-url hidden"></div>
+        </div>
+
+        <form id="distraction-form" class="inline-form">
+          <input
+            id="distraction-input"
+            type="text"
+            maxlength="40"
+            placeholder="Palabra clave (ej. youtube, discord, steam)..."
+            autocomplete="off"
+          />
+          <button type="submit" class="pixel-btn primary">+</button>
+        </form>
+
+        <div id="distractions-tags" class="tags-wrap"></div>
+
+        <div class="pane-footer">
+          <div class="grace-inline">
+            <span class="muted-text">Gracia:</span>
+            <select id="cfg-grace-sec" class="mini-select">
+              <option value="1">1 seg</option>
+              <option value="3" selected>3 seg</option>
+              <option value="5">5 seg</option>
+              <option value="10">10 seg</option>
+            </select>
+          </div>
+          <span id="stat-wasted-inline" class="muted-text">Distraído: 0s</span>
+          <button id="btn-clear-whitelist" class="text-btn">Reset ignorados</button>
+        </div>
+      </div>
+
+      <!-- TAB 4: AJUSTES DE MASCOTA -->
+      <div class="tab-pane" id="tab-settings">
+        <div class="setting-block">
+          <label class="card-label" for="cfg-pet-name">NOMBRE DE TU MASCOTA</label>
+          <input id="cfg-pet-name" type="text" maxlength="16" value="Mochi" />
+        </div>
+
+        <div class="setting-block">
+          <div class="card-label">ELIGE TU COMPAÑERO PIXEL</div>
+          <div class="pet-picker" id="pet-picker">
+            <button class="pet-choice" data-pet="cat">
+              <canvas width="48" height="48" data-preview="cat"></canvas>
+              <span>Gatito</span>
+            </button>
+            <button class="pet-choice" data-pet="fox">
+              <canvas width="48" height="48" data-preview="fox"></canvas>
+              <span>Zorrito</span>
+            </button>
+            <button class="pet-choice" data-pet="ghost">
+              <canvas width="48" height="48" data-preview="ghost"></canvas>
+              <span>Espíritu</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="setting-block tips-box">
+          <div class="card-label">ATAJOS RÁPIDOS</div>
+          <p>• <strong>Clic</strong> en la mascota: abrir / cerrar menú</p>
+          <p>• <strong>Arrastrar</strong> mascota: mover por la pantalla</p>
+          <p>• <strong>Clic en la pastilla</strong> de tiempo: iniciar / pausar</p>
+        </div>
+
+        <div class="pane-footer">
+          <button id="btn-test-nudge" class="pixel-btn">Probar aviso</button>
+          <button id="btn-quit-app" class="pixel-btn danger">Salir app</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Zona flotante de la mascota (anclada abajo a la derecha) -->
+    <div id="pet-dock">
+      <!-- Bocadillo retro de diálogo / alerta -->
+      <div id="speech-bubble" class="interactive hidden" role="status">
+        <div id="speech-text">¡Hola! ¿Qué logramos hoy?</div>
+        <div id="speech-actions" class="speech-actions hidden">
+          <button id="btn-back-to-work" class="mini-pill-btn good">¡Ya vuelvo!</button>
+          <button id="btn-allow-session" class="mini-pill-btn">Es trabajo</button>
+        </div>
+      </div>
+
+      <!-- Canvas de la mascota pixel-art -->
+      <div id="pet-stage" class="interactive" title="Clic para menú • Arrastra para mover">
+        <canvas id="pet-canvas" width="120" height="120"></canvas>
+      </div>
+
+      <!-- Pastilla compacta siempre visible (Timer + Objetivo) -->
+      <div id="mini-pill" class="interactive" title="Clic para iniciar/pausar Pomodoro">
+        <span id="mini-dot" class="pixel-dot"></span>
+        <span id="mini-timer">25:00</span>
+        <span class="mini-sep">|</span>
+        <span id="mini-goal">Sin objetivo</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="sprites.js"></script>
+  <script src="sound.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

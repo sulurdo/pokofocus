@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';"
+  />
+  <title>PokoFocus Alerta</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      font-family: 'Consolas', 'Cascadia Mono', 'Lucida Console', monospace;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+    }
+
+    .card {
+      width: 440px;
+      background: #1d1829;
+      color: #f7f3ff;
+      border: 4px solid #ff4757;
+      box-shadow:
+        inset 0 0 0 2px #473c63,
+        6px 6px 0 rgba(13, 10, 20, 0.85);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: shakeIn 0.2s steps(4);
+    }
+
+    .top-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    #blocker-canvas {
+      width: 96px;
+      height: 96px;
+      image-rendering: pixelated;
+      flex-shrink: 0;
+      background: #282138;
+      border: 3px solid #0d0a14;
+    }
+
+    .headline {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .tag {
+      display: inline-block;
+      align-self: flex-start;
+      background: #ff4757;
+      color: #160c14;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      letter-spacing: 0.8px;
+      border: 2px solid #0d0a14;
+    }
+
+    h1 {
+      font-size: 17px;
+      line-height: 1.2;
+      color: #fff6d6;
+    }
+
+    .sub {
+      font-size: 11.5px;
+      color: #cfc5e6;
+      line-height: 1.35;
+    }
+
+    .sub strong {
+      color: #ff8598;
+    }
+
+    .goal-box {
+      background: #152522;
+      border: 3px solid #0d0a14;
+      border-left: 5px solid #5ce1a0;
+      padding: 9px 11px;
+    }
+
+    .goal-label {
+      font-size: 9.5px;
+      color: #63b58e;
+      letter-spacing: 0.8px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .goal-text {
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+      word-break: break-word;
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 10px 12px;
+      background: #5ce1a0;
+      color: #131c1a;
+      border: 3px solid #0d0a14;
+      box-shadow: 3px 3px 0 #0d0a14;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-primary:active {
+      transform: translate(1px, 1px);
+      box-shadow: 2px 2px 0 #0d0a14;
+    }
+
+    .secondary-row {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-hold, .btn-allow {
+      position: relative;
+      overflow: hidden;
+      padding: 7px 8px;
+      background: #2b223d;
+      color: #c8bddf;
+      border: 2px solid #0d0a14;
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-hold:hover, .btn-allow:hover {
+      color: #ffffff;
+      background: #382c4f;
+    }
+
+    .hold-fill {
+      position: absolute;
+      inset: 0;
+      width: 0%;
+      background: rgba(255, 174, 66, 0.35);
+      pointer-events: none;
+    }
+
+    .hold-label {
+      position: relative;
+      z-index: 1;
+    }
+
+    @keyframes shakeIn {
+      0% { transform: translateX(-6px); }
+      33% { transform: translateX(6px); }
+      66% { transform: translateX(-3px); }
+      100% { transform: translateX(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="top-row">
+      <canvas id="blocker-canvas" width="96" height="96"></canvas>
+      <div class="headline">
+        <span class="tag">MODO ESTRICTO ACTIVO</span>
+        <h1 id="blocker-title">¡ALTO AHÍ! 🛑</h1>
+        <p class="sub" id="blocker-desc">
+          Minimicé <strong id="blocker-kw">youtube</strong> para proteger tu enfoque.
+        </p>
+      </div>
+    </div>
+
+    <div class="goal-box">
+      <div class="goal-label">TU OBJETIVO ACTUAL</div>
+      <div class="goal-text" id="blocker-goal">Terminar mi objetivo</div>
+    </div>
+
+    <div class="actions">
+      <button id="btn-refocus" class="btn-primary">✓ ¡VOLVER AL FOCO!</button>
+      <div class="secondary-row">
+        <button id="btn-hold-snooze" class="btn-hold">
+          <span class="hold-fill" id="hold-fill"></span>
+          <span class="hold-label" id="hold-label">Mantén 2s: pausar 2m</span>
+        </button>
+        <button id="btn-allow-today" class="btn-allow">Es trabajo (hoy)</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="sprites.js"></script>
+  <script src="blocker.js"></script>
+</body>
+</html>
